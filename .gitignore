@@ -31,3 +31,4 @@ dist-ssr
 android/app/release/
 *.keystore
 *.jks
+.vercel

@@ -8,7 +8,23 @@ The citizen app for Shehri Awaz, built from the `Citizen Dashboard.dc.html` desi
 - **Report:** camera or gallery photo → GPS location → category, with a warning when the same problem is already reported within 300 m → tracking ID
 - **Alerts, profile, help:** notification and SMS settings, always-anonymous reporting, and FAQs
 
-The same code runs as a website on Firebase Hosting and as an Android app built with Capacitor.
+The same code runs as a website on Firebase Hosting or Vercel, and as an Android app built with Capacitor.
+
+**Presentation:** [shehri-awaz-presentation.pdf](docs/shehri-awaz-presentation.pdf) · [.pptx](docs/shehri-awaz-presentation.pptx) (6 slides: problem, users, citizen app, managers, complaint lifecycle)
+
+## Screenshots
+
+| Home | Complaint | Confirm the fix | Nearby map |
+|---|---|---|---|
+| ![Home](docs/screenshots/01-home.png) | ![Complaint detail](docs/screenshots/02-complaint-detail.png) | ![Is it actually fixed?](docs/screenshots/03-verify-fix.png) | ![Nearby map](docs/screenshots/04-nearby-map.png) |
+
+| Report: photo | Alerts | Urdu (right to left) |
+|---|---|---|
+| ![Report a new issue](docs/screenshots/05-report-photo.png) | ![Alerts](docs/screenshots/06-alerts.png) | ![Urdu](docs/screenshots/07-urdu.png) |
+
+On a wide screen the app shows inside a phone frame:
+
+![Desktop view in Urdu](docs/screenshots/00-desktop.png)
 
 ## Data
 
@@ -59,6 +75,10 @@ npm run android:debug
    - `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`
 
 If those secrets are missing, the hosting job skips the deploy with a notice. The web and Android jobs still run, and the app runs in offline mode.
+
+## Vercel
+
+`vercel.json` builds with `npm run build` and serves `dist/`. Import the GitHub repo at vercel.com/new, or run `npx vercel --prod`. Add the same `VITE_FIREBASE_*` variables under Project → Settings → Environment Variables to connect Firebase; without them the Vercel site runs in offline mode.
 
 ## Security rules
 
