@@ -2,7 +2,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// Relative base so the same build works on Firebase Hosting and inside the Capacitor Android WebView.
+// Relative base so the same build works on Vercel and inside the Capacitor Android WebView.
 export default defineConfig({
   base: './',
   plugins: [react()],

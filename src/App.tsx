@@ -117,10 +117,6 @@ export default function App({ store = defaultStore, now = new Date() }: { store?
   const t = useMemo(() => makeT(ur), [ur]);
 
   useEffect(() => {
-    store.connectFirebase();
-  }, [store]);
-
-  useEffect(() => {
     let live = true;
     getPosition(4000).then(({ pos }) => live && setHere(pos));
     return () => {
@@ -259,7 +255,7 @@ export default function App({ store = defaultStore, now = new Date() }: { store?
                   <div className="rel date">{today}</div>
                   <div className="rel welcome">{t('welcome')}</div>
                   <div className="rel sub">{t('sub')}</div>
-                  {!snap.firebaseConnected && <div className="rel offline">{t('offline')}</div>}
+                  <div className="rel offline">{t('offline')}</div>
                   <button className="rel cta" onClick={startReport}>
                     <span className="plus">+</span>
                     {t('report')}

@@ -1,8 +1,6 @@
 /**
- * Shehri Awaz data store.
- * Uses Cloud Firestore + Storage + anonymous Auth when VITE_FIREBASE_* env vars are set,
- * otherwise keeps everything in localStorage (same key as the admin/manager mockups,
- * so they see citizen reports when opened in the same browser).
+ * Shehri Awaz data store. Complaints live in localStorage on this device, under the same key
+ * the admin and manager mockups use, so they see citizen reports opened in the same browser.
  */
 import seed from './seed.json';
 import type { CitizenPrefs, Complaint, Snapshot } from './types';
@@ -37,13 +35,6 @@ export function fmtDate(d: Date, ur: boolean, withYear = false): string {
 
 type Listener = (s: Snapshot) => void;
 
-interface FirebaseHandles {
-  db: import('firebase/firestore').Firestore;
-  fs: typeof import('firebase/firestore');
-  storage: import('firebase/storage').FirebaseStorage;
-  st: typeof import('firebase/storage');
-}
-
 const DEFAULT_PREFS: CitizenPrefs = { notif: true, sms: true, anon: false };
 
 function readJson<T>(key: string): T | null {
@@ -63,24 +54,10 @@ function writeJson(key: string, value: unknown) {
   }
 }
 
-export function firebaseConfig() {
-  const env = import.meta.env;
-  const cfg = {
-    apiKey: env.VITE_FIREBASE_API_KEY,
-    authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
-    projectId: env.VITE_FIREBASE_PROJECT_ID,
-    storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET,
-    messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-    appId: env.VITE_FIREBASE_APP_ID,
-  };
-  return cfg.apiKey && cfg.projectId && cfg.appId ? cfg : null;
-}
-
 export class ShehriStore {
   private complaints: Complaint[];
   private prefs: CitizenPrefs;
   private readAlerts: boolean;
-  private fb: FirebaseHandles | null = null;
   private listeners = new Set<Listener>();
 
   constructor() {
@@ -108,7 +85,6 @@ export class ShehriStore {
       complaints: this.complaints,
       prefs: this.prefs,
       readAlerts: this.readAlerts,
-      firebaseConnected: this.fb !== null,
     });
   }
 
@@ -130,66 +106,14 @@ export class ShehriStore {
     writeJson(STORAGE_KEY, { ...prev, complaints: this.complaints, readAlerts: this.readAlerts });
   }
 
-  async connectFirebase(): Promise<void> {
-    const cfg = firebaseConfig();
-    if (!cfg || this.fb) return;
-    try {
-      const [{ initializeApp, getApps }, auth, fs, st] = await Promise.all([
-        import('firebase/app'),
-        import('firebase/auth'),
-        import('firebase/firestore'),
-        import('firebase/storage'),
-      ]);
-      const app = getApps()[0] ?? initializeApp(cfg);
-      const a = auth.getAuth(app);
-      if (!a.currentUser) await auth.signInAnonymously(a);
-      const db = fs.getFirestore(app);
-      const col = fs.collection(db, 'complaints');
-      const first = await fs.getDocs(fs.query(col, fs.limit(1)));
-      if (first.empty) {
-        const batch = fs.writeBatch(db);
-        (seed as Complaint[]).forEach((c) => batch.set(fs.doc(col, c.id), c));
-        await batch.commit();
-      }
-      fs.onSnapshot(col, (qs) => {
-        const list: Complaint[] = [];
-        qs.forEach((d) => {
-          list.push(d.data() as Complaint);
-        });
-        if (!list.length) return;
-        list.sort((x, y) => (y.id > x.id ? 1 : -1));
-        this.complaints = list;
-        this.persist();
-        this.emit();
-      });
-      this.fb = { db, fs, storage: st.getStorage(app), st };
-      this.emit();
-    } catch (err) {
-      console.warn('[ShehriStore] Firebase unavailable, staying in local mode:', err);
-    }
-  }
-
   private async write(id: string, patch: Partial<Complaint>) {
     this.complaints = this.complaints.map((c) => (c.id === id ? { ...c, ...patch } : c));
     this.persist();
     this.emit();
-    if (this.fb) {
-      const { fs, db } = this.fb;
-      await fs.setDoc(fs.doc(db, 'complaints', id), patch, { merge: true }).catch((e) => console.warn(e));
-    }
   }
 
-  async uploadPhoto(file: File, path: string): Promise<string> {
-    if (this.fb) {
-      try {
-        const { st, storage } = this.fb;
-        const r = st.ref(storage, `${path}/${Date.now()}_${file.name || 'photo.jpg'}`);
-        await st.uploadBytes(r, file);
-        return await st.getDownloadURL(r);
-      } catch (e) {
-        console.warn('[ShehriStore] Storage upload failed, keeping photo on device:', e);
-      }
-    }
+  /** Photos stay on the device as a downscaled JPEG data URL. */
+  async uploadPhoto(file: File): Promise<string> {
     return downscale(file);
   }
 
@@ -204,7 +128,7 @@ export class ShehriStore {
     const [cat, catUr] = CATS[input.catIdx] ?? CATS[5];
     const [dept, deptUr] = DEPTS[input.catIdx] ?? DEPTS[5];
     const time = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-    const beforePhoto = input.photo ? await this.uploadPhoto(input.photo, `complaints/${id}/before`) : '';
+    const beforePhoto = input.photo ? await this.uploadPhoto(input.photo) : '';
     const record: Complaint = {
       id,
       catIdx: input.catIdx,
@@ -240,10 +164,6 @@ export class ShehriStore {
     this.complaints = [record, ...this.complaints];
     this.persist();
     this.emit();
-    if (this.fb) {
-      const { fs, db } = this.fb;
-      await fs.setDoc(fs.doc(db, 'complaints', id), record).catch((e) => console.warn(e));
-    }
     return record;
   }
 

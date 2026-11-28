@@ -1,4 +1,4 @@
-/** One complaint, in the same shape the admin and manager mockups use (Firestore `complaints/{id}`). */
+/** One complaint, in the same shape the admin and manager mockups use. */
 export interface Complaint {
   id: string;
   catIdx: number;
@@ -44,7 +44,6 @@ export interface Snapshot {
   complaints: Complaint[];
   prefs: CitizenPrefs;
   readAlerts: boolean;
-  firebaseConnected: boolean;
 }
 
 /** Citizen-facing status buckets used for chips, stats and filters. */

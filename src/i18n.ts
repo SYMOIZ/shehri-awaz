@@ -60,7 +60,7 @@ const STRINGS = {
   whatProblem: ['What is the problem?', 'مسئلہ کیا ہے؟'],
   submitted: ['Submitted', 'جمع ہو گئی'],
   close: ['Close', 'بند کریں'],
-  offline: ['Offline mode · saved on this device', 'آف لائن · اس آلے پر محفوظ'],
+  offline: ['Your reports are saved on this device', 'آپ کی رپورٹس اس آلے پر محفوظ ہیں'],
   current: ['Current step', 'موجودہ مرحلہ'],
   upcoming: ['Upcoming', 'آنے والا'],
   total: ['Total', 'کل'],
