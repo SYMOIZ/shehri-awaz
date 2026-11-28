@@ -71,36 +71,3 @@ jobs:
           path: android/app/build/outputs/apk/debug/*.apk
           retention-days: 14
 
-  hosting:
-    name: Deploy to Firebase Hosting
-    needs: web
-    runs-on: ubuntu-latest
-    # Live on pushes to main; a temporary preview channel for pull requests from this repo.
-    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
-    permissions:
-      contents: read
-      checks: write
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v5
-      - id: gate
-        name: Check Firebase secrets
-        env:
-          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          PID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
-        run: |
-          if [ -n "$SA" ] && [ -n "$PID" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else
-            echo "::notice::Skipping Firebase deploy: add FIREBASE_SERVICE_ACCOUNT and VITE_FIREBASE_PROJECT_ID repository secrets to enable it."
-          fi
-      - if: steps.gate.outputs.ready == 'true'
-        uses: actions/download-artifact@v5
-        with:
-          name: web-dist
-          path: dist
-      - if: steps.gate.outputs.ready == 'true'
-        uses: FirebaseExtended/action-hosting-deploy@v0
-        with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          projectId: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
-          channelId: ${{ github.event_name == 'push' && 'live' || '' }}

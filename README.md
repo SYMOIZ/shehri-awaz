@@ -8,13 +8,13 @@ The citizen app for Shehri Awaz, built from the `Citizen Dashboard.dc.html` desi
 - **Report:** camera or gallery photo → GPS location → category, with a warning when the same problem is already reported within 300 m → tracking ID
 - **Alerts, profile, help:** notification and SMS settings, always-anonymous reporting, and FAQs
 
-The same code runs as a website on Firebase Hosting or Vercel, and as an Android app built with Capacitor.
+The same code runs as a website on Vercel and as an Android app built with Capacitor. Firebase provides the database (Firestore) only.
 
-**Live:** https://shehri-awaz-8661.web.app (Firebase) · Vercel production (see the repo's *Deployments*) · Android APK: open the latest [CI run](../../actions/workflows/ci.yml) → *Artifacts* → `shehri-awaz-debug-apk`
+**Live:** Vercel production (see the repo's *Deployments*) · Android APK: open the latest [CI run](../../actions/workflows/ci.yml) → *Artifacts* → `shehri-awaz-debug-apk`
 
 **Quick start:** `npm install` and then `npm run dev`. Details are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Deploying:** push to `main`. CI deploys to Firebase Hosting and builds the APK, and Vercel deploys on its own. Every pull request gets preview links.
+**Deploying:** push to `main`. Vercel deploys the site and CI builds the APK. Every pull request gets a Vercel preview link.
 
 **Presentation:** [shehri-awaz-presentation.pdf](docs/shehri-awaz-presentation.pdf) · [.pptx](docs/shehri-awaz-presentation.pptx) (6 slides: problem, users, citizen app, managers, complaint lifecycle)
 
@@ -69,18 +69,14 @@ npm run android:debug
 |---|---|---|
 | `web` | every push and pull request | lint, run tests, build, upload `web-dist` |
 | `android` | after `web` | `cap sync` and `gradlew assembleDebug`, then upload the **shehri-awaz-debug-apk** artifact |
-| `hosting` | after `web` | push to `main` → Firebase Hosting **live**; pull request → a temporary **preview** URL |
 
-### One-time setup for Firebase Hosting
+### Firebase (database only)
 
-1. Create a Firebase project. Enable **Firestore**, **Storage** and **Authentication → Anonymous**, then add a **Web app**.
-2. Put the project ID in `.firebaserc`, replacing `YOUR_FIREBASE_PROJECT_ID`.
-3. Deploy the security rules once: `npx firebase-tools deploy --only firestore:rules,storage`
-4. Add these GitHub repository secrets:
-   - `FIREBASE_SERVICE_ACCOUNT`: the JSON key for a service account with the *Firebase Hosting Admin* role. `npx firebase-tools init hosting:github` can create it for you.
-   - `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`
+1. In the Firebase project, enable **Firestore** and **Authentication → Anonymous**, and add a **Web app**.
+2. Deploy the security rules: `npx firebase-tools deploy --only firestore:rules`
+3. Add the `VITE_FIREBASE_*` values as GitHub secrets (used by CI) and as Vercel environment variables (used by the site).
 
-If those secrets are missing, the hosting job skips the deploy with a notice. The web and Android jobs still run, and the app runs in offline mode.
+Without them, the app runs in offline mode.
 
 ## Vercel
 
