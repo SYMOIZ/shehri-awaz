@@ -32,3 +32,5 @@ android/app/release/
 *.keystore
 *.jks
 .vercel
+
+.vercel
