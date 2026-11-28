@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Citizens sign in anonymously. Anyone signed in can read complaints and file new ones.
+    match /complaints/{id} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.status == 'Pending'
+        && request.resource.data.id == id;
+      // Citizens may only add support or give their verdict; staff tools need custom claims.
+      allow update: if request.auth != null && (
+        request.auth.token.staff == true ||
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['supporters', 'supportedByMe', 'verdict', 'status', 'ups'])
+      );
+      allow delete: if request.auth != null && request.auth.token.staff == true;
+    }
+    match /config/{doc} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.token.staff == true;
+    }
+  }
+}

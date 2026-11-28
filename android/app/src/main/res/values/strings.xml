@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Shehri Awaz</string>
+    <string name="title_activity_main">Shehri Awaz</string>
+    <string name="package_name">pk.shehriawaz.citizen</string>
+    <string name="custom_url_scheme">pk.shehriawaz.citizen</string>
+</resources>
