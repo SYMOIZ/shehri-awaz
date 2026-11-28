@@ -10,6 +10,12 @@ The citizen app for Shehri Awaz, built from the `Citizen Dashboard.dc.html` desi
 
 The same code runs as a website on Firebase Hosting or Vercel, and as an Android app built with Capacitor.
 
+**Live:** https://shehri-awaz-8661.web.app (Firebase) · Vercel production (see the repo's *Deployments*) · Android APK: open the latest [CI run](../../actions/workflows/ci.yml) → *Artifacts* → `shehri-awaz-debug-apk`
+
+**Quick start:** `npm install` and then `npm run dev`. Details are in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+**Deploying:** push to `main`. CI deploys to Firebase Hosting and builds the APK, and Vercel deploys on its own. Every pull request gets preview links.
+
 **Presentation:** [shehri-awaz-presentation.pdf](docs/shehri-awaz-presentation.pdf) · [.pptx](docs/shehri-awaz-presentation.pptx) (6 slides: problem, users, citizen app, managers, complaint lifecycle)
 
 ## Screenshots
