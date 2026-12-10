@@ -37,7 +37,14 @@ h1, h2 { margin: 0; }
   .intro .eyebrow { font: 500 12px var(--mono); color: var(--teal-d); letter-spacing: .06em; text-transform: uppercase; }
   .intro h1 { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; margin: 8px 0; }
   .intro p { color: var(--muted); margin: 0 0 14px; }
-  .intro ul { font-size: 13px; color: #3d514e; padding-inline-start: 18px; margin: 0; display: grid; gap: 6px; }
+  .intro-brand { display: flex; gap: 12px; align-items: center; margin-bottom: 28px; }
+  .intro-brand b { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+  .intro-ur { font-family: 'Noto Nastaliq Urdu', serif; font-size: 14px; color: var(--muted); line-height: 1.6; text-align: left; }
+  .pillars { list-style: none; counter-reset: p; padding: 0; margin: 18px 0; display: grid; gap: 10px; }
+  .pillars li { counter-increment: p; display: grid; grid-template-columns: 28px 1fr; column-gap: 10px; font-size: 13px; color: #3d514e; }
+  .pillars li::before { content: counter(p); grid-row: span 2; width: 28px; height: 28px; border-radius: 9px; background: var(--night); color: var(--mint); display: grid; place-items: center; font: 600 12px var(--mono); }
+  .pillars b { color: var(--ink); font-size: 14px; }
+  .intro-foot { font-size: 12px; color: var(--muted); border-top: 1px solid #cdd8d6; padding-top: 12px; }
   .device { width: 392px; height: 820px; max-height: calc(100vh - 80px); border-radius: 36px; border: 10px solid #1b1f1e; box-shadow: 0 30px 60px rgba(13,27,26,.25); overflow: hidden; flex: none; }
 }
 
@@ -79,7 +86,12 @@ h1, h2 { margin: 0; }
 .hero { background: var(--night); color: #fff; padding: 14px 18px 26px; border-radius: 0 0 28px 28px; flex: none; position: relative; overflow: hidden; }
 .blob { position: absolute; inset-inline-end: -50px; top: -50px; width: 180px; height: 180px; border-radius: 50%; background: #14302d; }
 .brand { display: flex; gap: 8px; align-items: center; }
-.logo { width: 30px; height: 30px; border-radius: 9px; background: var(--teal); color: #062321; display: grid; place-items: center; font-weight: 800; }
+.brand { line-height: 1.2; }
+.logo-mark { display: block; flex: none; }
+.brand-name { font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+.brand-accent { color: var(--mint); }
+.brand-tag { font-size: 10.5px; color: #7fa39e; font-weight: 500; }
+.app[data-ur] .brand-tag { font-size: 11px; line-height: 1.8; }
 .lang { border: 1px solid #2f4a47; background: none; color: var(--mint); border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: 12px; min-height: 36px; }
 .date { margin-top: 18px; color: var(--mint); font-size: 12px; font-weight: 600; }
 .welcome { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; margin: 2px 0 4px; }
@@ -182,7 +194,7 @@ h1, h2 { margin: 0; }
 .tabs { flex: none; background: #fff; border-top: 1px solid #e6ecea; display: flex; align-items: center; justify-content: space-around; padding: 6px 6px 4px; }
 .tab { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 56px; min-height: 48px; color: #7a8c89; position: relative; }
 .tab.on { color: var(--teal-d); }
-.tab-i { font-size: 18px; line-height: 1; }
+.tab-i { line-height: 0; }
 .tab-t { font-size: 11px; font-weight: 500; }
 .tab.on .tab-t { font-weight: 700; }
 .badge { position: absolute; top: 2px; inset-inline-end: 8px; background: #e5484d; color: #fff; border-radius: 9px; font-size: 10px; font-weight: 700; padding: 0 5px; }

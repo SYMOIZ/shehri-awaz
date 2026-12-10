@@ -1,4 +1,5 @@
 const STRINGS = {
+  tagline: ['Your voice, on the map', 'آپ کی آواز، نقشے پر'],
   welcome: ['Welcome back, Ayesha', 'خوش آمدید، عائشہ'],
   sub: ['Help make your neighborhood better.', 'اپنے محلے کو بہتر بنانے میں مدد کریں۔'],
   report: ['Report a New Issue', 'نیا مسئلہ رپورٹ کریں'],

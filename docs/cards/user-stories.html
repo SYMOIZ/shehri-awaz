@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Shehri Awaz · User stories cards</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" />
+  <link rel="stylesheet" href="cards.css" />
+</head>
+<body>
+  <div class="hint-bar">User stories · 1280×720 slides (16:9). Screenshot a card, or use the PNGs in <code>docs/cards/png/</code>.</div>
+  <main id="root" style="display:contents"></main>
+  <script src="cards.js"></script>
+  <script>renderStories(document.getElementById('root')); if (location.hash === '#export') document.body.classList.add('export');</script>
+</body>
+</html>

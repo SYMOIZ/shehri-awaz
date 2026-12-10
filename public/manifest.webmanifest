@@ -1,0 +1,11 @@
+{
+  "name": "Shehri Awaz: Your voice, on the map",
+  "short_name": "Shehri Awaz",
+  "description": "Report civic problems in Karachi, track them to a fix, and confirm the fix yourself. English and Urdu.",
+  "lang": "en",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0d1b1a",
+  "theme_color": "#0d1b1a",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
