@@ -116,3 +116,19 @@ describe('citizen dashboard', () => {
     expect(screen.getByText('Solid Waste Management')).toBeTruthy();
   });
 });
+
+describe('seed photos', () => {
+  it('every seeded complaint has a before photo; resolved ones have an after photo', () => {
+    const cs = new ShehriStore().snapshot().complaints;
+    expect(cs.every((c) => c.beforePhoto.startsWith('seed/'))).toBe(true);
+    expect(cs.find((c) => c.id === 'KHI-2611-03112')!.afterPhoto).toBe('seed/garbage-after.svg');
+  });
+
+  it('fills photos into data saved before the seed had them', () => {
+    const old = new ShehriStore().snapshot().complaints.map((c) => ({ ...c, beforePhoto: '', afterPhoto: c.afterPhoto ? 'uploaded' : '' }));
+    localStorage.setItem('shehri-awaz-db-v1', JSON.stringify({ complaints: old }));
+    const c = new ShehriStore().snapshot().complaints.find((x) => x.id === 'KHI-2611-04688')!;
+    expect(c.beforePhoto).toBe('seed/streetlight-before.svg');
+    expect(c.afterPhoto).toBe('seed/streetlight-after.svg');
+  });
+});

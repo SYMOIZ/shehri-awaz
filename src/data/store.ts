@@ -54,6 +54,21 @@ function writeJson(key: string, value: unknown) {
   }
 }
 
+/** Data saved before the seed had photos keeps empty or placeholder photo fields: fill them in from the seed. */
+function withSeedPhotos(list: Complaint[]): Complaint[] {
+  const byId = new Map((seed as Complaint[]).map((c) => [c.id, c]));
+  const stale = (v: string) => !v || v === 'uploaded' || v.startsWith('data:image/svg+xml');
+  return list.map((c) => {
+    const s = byId.get(c.id);
+    if (!s) return c;
+    return {
+      ...c,
+      beforePhoto: stale(c.beforePhoto) ? s.beforePhoto : c.beforePhoto,
+      afterPhoto: stale(c.afterPhoto) && s.afterPhoto ? s.afterPhoto : c.afterPhoto,
+    };
+  });
+}
+
 export class ShehriStore {
   private complaints: Complaint[];
   private prefs: CitizenPrefs;
@@ -62,7 +77,7 @@ export class ShehriStore {
 
   constructor() {
     const saved = readJson<{ complaints?: Complaint[]; readAlerts?: boolean }>(STORAGE_KEY);
-    this.complaints = saved?.complaints?.length ? saved.complaints : (seed as Complaint[]);
+    this.complaints = saved?.complaints?.length ? withSeedPhotos(saved.complaints) : (seed as Complaint[]);
     this.readAlerts = saved?.readAlerts ?? false;
     this.prefs = { ...DEFAULT_PREFS, ...readJson<CitizenPrefs>(PREFS_KEY) };
     if (typeof window !== 'undefined') {
