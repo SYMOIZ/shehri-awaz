@@ -38,11 +38,14 @@ Merging to `main` deploys to production on Vercel.
 | `src/App.tsx` | All screens: home, complaints, detail, map, alerts, profile, report sheet |
 | `src/data/store.ts` | Data layer: complaints saved in localStorage |
 | `src/i18n.ts` | English and Urdu strings |
+| `src/brand.tsx` | `LogoMark` and the tab bar icons |
 | `src/geo.ts` | GPS, distances and map pin placement |
 | `android/` | Capacitor Android project |
-| `docs/` | Presentation and screenshots |
+| `docs/` | Presentation, screenshots, [brand guide](docs/BRAND.md), [personas](docs/PERSONAS.md), [user stories](docs/USER-STORIES.md) |
+| `docs/brand/` | Logo files (mark, one-colour, lockups) |
 
 ## Rules of thumb
 
 - Keep tap targets at least 44 px, and check every screen in Urdu (right to left).
+- Follow the [brand guide](docs/BRAND.md) for colours, icons and wording. Link new features to a story in [USER-STORIES.md](docs/USER-STORIES.md).
 - Don't commit keystores or other keys.

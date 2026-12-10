@@ -1,6 +1,17 @@
-# Shehri Awaz: Citizen app
+<p align="center"><img src="docs/brand/logo-lockup.svg" width="380" alt="Shehri Awaz: your voice, on the map"></p>
 
-The citizen app for Shehri Awaz, built from the `Citizen Dashboard.dc.html` design. Citizens report civic problems in Karachi, track each one to a fix, and confirm or reject the fix. It works in English and Urdu (right to left).
+# Shehri Awaz (شہری آواز): Citizen app
+
+**Your voice, on the map.** *Report it. Track it. Confirm it.*
+
+In Karachi, civic complaints go into a black box: there is no reference number, no updates, and many complaints are closed "on paper" while the problem is still there. Shehri Awaz lets a citizen report a problem in three taps (**photo → GPS → category**, no typing), follow it to the fix, and decide **themselves** whether it is fixed. Saying "No" reopens the complaint and escalates it to the Town Municipal Officer. It works in English and Urdu (right to left).
+
+| Who it's for | Read more |
+|---|---|
+| Ayesha (busy parent), Rafiq (low-literacy Urdu speaker), Sana (privacy-minded student), and on the city side, the Town Municipal Officer and field supervisor | [User personas](docs/PERSONAS.md) |
+| 26 user stories in 7 epics, with acceptance criteria and build status | [User stories](docs/USER-STORIES.md) |
+| Logo, colours, type, voice and tone | [Brand guide](docs/BRAND.md) |
+| Slide-ready persona and user story cards (16:9 PNGs) | [docs/cards/png](docs/cards/png/) |
 
 - **Home:** status counts, a banner when a fix needs your confirmation, your complaints, and a map of nearby issues
 - **Complaint detail:** a progress timeline, before and after photos, updates, and an "Is it actually fixed?" check

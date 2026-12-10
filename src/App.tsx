@@ -3,6 +3,7 @@ import { CATS, store as defaultStore, type ShehriStore } from './data/store';
 import { bucketOf, needsVerdict, type Bucket, type Complaint, type Snapshot } from './data/types';
 import { FALLBACK_POS, MAP_BG, distanceM, fmtCoords, getPosition, project, type LatLng } from './geo';
 import { FAQS, makeT, type Key, type Tr } from './i18n';
+import { LogoMark, TAB_ICONS } from './brand';
 
 type View = 'home' | 'complaints' | 'detail' | 'nearby' | 'alerts' | 'profile';
 type Filter = 'all' | 'pending' | 'progress' | 'resolved';
@@ -208,12 +209,12 @@ export default function App({ store = defaultStore, now = new Date() }: { store?
     ['resolved', 'resolved', '#16a34a'],
   ];
 
-  const tabs: [View, string, Key][] = [
-    ['home', '⌂', 'home'],
-    ['complaints', '☰', 'complaints'],
-    ['nearby', '◎', 'map'],
-    ['alerts', '♪', 'alertsTab'],
-    ['profile', '☺', 'profile'],
+  const tabs: [keyof typeof TAB_ICONS, Key][] = [
+    ['home', 'home'],
+    ['complaints', 'complaints'],
+    ['nearby', 'map'],
+    ['alerts', 'alertsTab'],
+    ['profile', 'profile'],
   ];
 
   const today = now.toLocaleDateString(ur ? 'ur-PK' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -221,15 +222,35 @@ export default function App({ store = defaultStore, now = new Date() }: { store?
   return (
     <div className="stage">
       <aside className="intro">
-        <div className="eyebrow">Citizen mobile app</div>
-        <h1>Citizen dashboard</h1>
-        <p>Report civic problems in Karachi, track them to a fix, and confirm the fix yourself. Works in English and Urdu.</p>
-        <ul>
-          <li>Home: stats, my complaints, nearby map</li>
-          <li>Complaint: timeline, before/after, verify</li>
-          <li>Map: duplicates prevented via Add support</li>
-          <li>Alerts, profile, help, anonymous mode</li>
-        </ul>
+        <div className="intro-brand">
+          <LogoMark size={48} />
+          <div>
+            <b>
+              Shehri <span className="teal">Awaz</span>
+            </b>
+            <div className="intro-ur" lang="ur" dir="rtl">
+              شہری آواز
+            </div>
+          </div>
+        </div>
+        <div className="eyebrow">Karachi · Citizen app</div>
+        <h1>Your voice, on the map.</h1>
+        <p>Report a civic problem in three taps, follow it to the fix, and decide yourself whether it is really fixed. In English and Urdu.</p>
+        <ol className="pillars">
+          <li>
+            <b>Report</b>
+            <span>Photo, GPS and category. No typing.</span>
+          </li>
+          <li>
+            <b>Track</b>
+            <span>Tracking ID, department, timeline, SMS updates.</span>
+          </li>
+          <li>
+            <b>Confirm</b>
+            <span>Only the citizen can close a complaint. “No” reopens and escalates it.</span>
+          </li>
+        </ol>
+        <div className="intro-foot">Duplicate reports are merged with Add my support · anonymous reporting · works offline</div>
       </aside>
 
       <div className="device">
@@ -245,8 +266,13 @@ export default function App({ store = defaultStore, now = new Date() }: { store?
                   <div className="blob" />
                   <div className="between rel">
                     <div className="brand">
-                      <div className="logo">ش</div>
-                      <b>Shehri Awaz</b>
+                      <LogoMark size={34} />
+                      <div>
+                        <b className="brand-name">
+                          Shehri <span className="brand-accent">Awaz</span>
+                        </b>
+                        <div className="brand-tag">{t('tagline')}</div>
+                      </div>
                     </div>
                     <button className="lang" onClick={() => setUr(!ur)}>
                       {ur ? 'English' : 'اردو'}
@@ -475,11 +501,11 @@ export default function App({ store = defaultStore, now = new Date() }: { store?
           </main>
 
           <nav className="tabs">
-            {tabs.map(([k, icon, label]) => {
+            {tabs.map(([k, label]) => {
               const on = view === k || (k === 'complaints' && view === 'detail');
               return (
                 <button key={k} className={`tab ${on ? 'on' : ''}`} aria-current={on ? 'page' : undefined} onClick={() => setView(k)}>
-                  <span className="tab-i">{icon}</span>
+                  <span className="tab-i">{TAB_ICONS[k]}</span>
                   <span className="tab-t">{t(label)}</span>
                   {k === 'alerts' && unread > 0 && <span className="badge">{unread}</span>}
                 </button>
