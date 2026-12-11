@@ -27,7 +27,7 @@ The same code runs as a website on Vercel and as an Android app built with Capac
 
 **Deploying:** push to `main`. Vercel deploys the site and CI builds the APK. Every pull request gets a Vercel preview link.
 
-**Presentation:** [shehri-awaz-presentation.pdf](docs/shehri-awaz-presentation.pdf) · [.pptx](docs/shehri-awaz-presentation.pptx) (6 slides: problem, users, citizen app, managers, complaint lifecycle)
+**Presentation:** [shehri-awaz-presentation.pdf](docs/shehri-awaz-presentation.pdf) · [.pptx](docs/shehri-awaz-presentation.pptx) (23 slides: 9 for the pitch, then an appendix with 5 persona cards and 7 user story cards)
 
 ## Screenshots
 
