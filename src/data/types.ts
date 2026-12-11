@@ -32,6 +32,29 @@ export interface Complaint {
   /** Citizen's answer to "Is it actually fixed?" */
   verdict?: 'ok' | 'no';
   supportedByMe?: boolean;
+  /** Set by the server: AI identification of the photo. */
+  ai?: AiResult | null;
+}
+
+/** What the AI saw in a complaint photo and which department it suggests. */
+export interface AiResult {
+  category: string;
+  catIdx: number;
+  confidence: number;
+  summary: string;
+  severity: string;
+  deptId: string;
+  dept: string;
+  source: string;
+  overridden?: boolean;
+}
+
+export interface SessionUser {
+  id: string;
+  role: string;
+  name: string;
+  email: string;
+  username: string;
 }
 
 export interface CitizenPrefs {
@@ -44,6 +67,8 @@ export interface Snapshot {
   complaints: Complaint[];
   prefs: CitizenPrefs;
   readAlerts: boolean;
+  /** The signed-in citizen, or null in local demo mode. */
+  user: SessionUser | null;
 }
 
 /** Citizen-facing status buckets used for chips, stats and filters. */

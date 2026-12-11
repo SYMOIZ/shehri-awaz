@@ -6,6 +6,8 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   base: './',
   plugins: [react()],
+  // `npm run dev:api` serves /api locally on port 3001
+  server: { proxy: { '/api': 'http://localhost:3001' } },
   build: {
     chunkSizeWarningLimit: 700,
   },

@@ -6,6 +6,24 @@ export interface LatLng {
 /** Block 13-D, Gulshan-e-Iqbal: used when the device will not share its location. */
 export const FALLBACK_POS: LatLng = { lat: 24.9215, lng: 67.0922 };
 
+/** Areas a citizen can pick when the GPS fix is off (or they are reporting for somewhere else). */
+export const AREAS: { name: string; lat: number; lng: number }[] = [
+  { name: 'Gulshan-e-Iqbal', lat: 24.9215, lng: 67.0922 },
+  { name: 'DHA Phase 6', lat: 24.8012, lng: 67.0641 },
+  { name: 'Clifton', lat: 24.8138, lng: 67.0299 },
+  { name: 'Saddar', lat: 24.8615, lng: 67.0289 },
+  { name: 'PECHS', lat: 24.8712, lng: 67.0598 },
+  { name: 'North Nazimabad', lat: 24.9412, lng: 67.0391 },
+  { name: 'Korangi', lat: 24.8738, lng: 67.082 },
+  { name: 'Lyari', lat: 24.8691, lng: 66.9935 },
+  { name: 'Gulistan-e-Jauhar', lat: 24.9331, lng: 67.1311 },
+  { name: 'Malir', lat: 24.9502, lng: 67.2051 },
+];
+
+/** Keyless Google Maps links: open the place in the Maps app, or embed it. */
+export const gmapsUrl = (p: LatLng) => `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
+export const gmapsEmbed = (p: LatLng) => `https://maps.google.com/maps?q=${p.lat},${p.lng}&z=16&output=embed`;
+
 export function distanceM(a: LatLng, b: LatLng): number {
   const R = 6371000;
   const rad = Math.PI / 180;

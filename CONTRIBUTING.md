@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. Complaints are saved in your browser, so there is nothing else to set up.
+Run `npm run dev:api` in a second terminal, then open http://localhost:5173 and sign in with a demo account from [CREDENTIALS.md](CREDENTIALS.md). No keys are needed; email, AI and maps switch on when you add them (see `.env.example`).
 
 ## Make a change
 
@@ -36,7 +36,10 @@ Merging to `main` deploys to production on Vercel.
 | Path | What it is |
 |---|---|
 | `src/App.tsx` | All screens: home, complaints, detail, map, alerts, profile, report sheet |
-| `src/data/store.ts` | Data layer: complaints saved in localStorage |
+| `src/data/store.ts` | Data layer: local demo data, or the API once a citizen signs in |
+| `src/data/api.ts`, `src/Gate.tsx` | API client, sign-in and registration |
+| `api/` | Serverless backend: auth, workflow, AI, SMTP, storage (tests in `api/tests`) |
+| `public/staff/` | Manager, admin and employee dashboards (plain JS, no build step) |
 | `src/i18n.ts` | English and Urdu strings |
 | `src/brand.tsx` | `LogoMark` and the tab bar icons |
 | `src/geo.ts` | GPS, distances and map pin placement |

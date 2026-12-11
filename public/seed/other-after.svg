@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9cbd3"/><stop offset="1" stop-color="#efe3cb"/></linearGradient>
+<radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></radialGradient></defs>
+<rect width="480" height="360" fill="url(#sky)"/><rect y="70" width="480" height="90" fill="#d8cbb0"/>
+<rect y="160" width="480" height="200" fill="#8a8780"/><rect y="150" width="480" height="40" fill="#b8ad98"/>
+<path d="M0 190 L480 190" stroke="#000" stroke-opacity=".12" stroke-width="3"/>
+<g><path d="M70 190 L150 178 L200 200 L120 214Z" fill="#9d927d"/><path d="M200 200 L290 186 L330 210 L240 226Z" fill="#a39884"/><path d="M150 178 L210 172 L222 190 L168 196Z" fill="#a39884"/></g>
+<g opacity="0"><rect x="300" y="60" width="26" height="120" fill="#5a4630" transform="rotate(-14 313 120)"/><path d="M250 80 L330 40 L390 90 L420 60 L440 130 L330 150Z" fill="#3f6b3a"/><path d="M270 110 L340 80 L400 130 L330 160Z" fill="#4c8046"/></g>
+<text x="24" y="338" font-family="Arial" font-size="15" fill="#fff" opacity=".85">Footpath cleared and slabs re-laid</text>
+<rect width="480" height="360" fill="url(#vig)"/></svg>

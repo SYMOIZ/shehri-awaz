@@ -34,3 +34,8 @@ android/app/release/
 .vercel
 
 .vercel
+
+# Local secrets
+.env
+.env.*
+!.env.example

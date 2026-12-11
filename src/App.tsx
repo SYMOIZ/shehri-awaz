@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { CATS, store as defaultStore, type ShehriStore } from './data/store';
-import { bucketOf, needsVerdict, type Bucket, type Complaint, type Snapshot } from './data/types';
-import { FALLBACK_POS, MAP_BG, distanceM, fmtCoords, getPosition, project, type LatLng } from './geo';
+import { bucketOf, needsVerdict, type AiResult, type Bucket, type Complaint, type Snapshot } from './data/types';
+import { AREAS, FALLBACK_POS, MAP_BG, distanceM, fmtCoords, getPosition, gmapsEmbed, gmapsUrl, project, type LatLng } from './geo';
 import { FAQS, makeT, type Key, type Tr } from './i18n';
 import { LogoMark, TAB_ICONS } from './brand';
 
@@ -14,6 +14,7 @@ const CHIP: Record<Bucket, [string, string]> = {
   resolved: ['#dff3e6', '#1f7a3a'],
   reopened: ['#fde8e6', '#b3261e'],
 };
+const DEPT_UR: Record<string, string> = { swm: 'سالڈ ویسٹ مینجمنٹ', water: 'واٹر اینڈ سیوریج بورڈ', light: 'اسٹریٹ لائٹنگ سیل', works: 'ورکس اینڈ سروسز', tmo: 'ٹاؤن میونسپل آفس' };
 const BUCKET_KEY: Record<Bucket, Key> = { pending: 'pending', progress: 'progress', resolved: 'resolved', reopened: 'reopenedSt' };
 
 function inFilter(c: Complaint, f: Filter) {
@@ -98,11 +99,16 @@ interface ReportState {
   anon: boolean;
   busy: boolean;
   created: Complaint | null;
+  /** AI identification of the photo (signed-in mode only). */
+  ai: AiResult | null;
+  aiBusy: boolean;
+  /** Area chosen by hand instead of the GPS fix. */
+  areaName: string;
 }
 
-const CLOSED_REPORT: ReportState = { step: 0, photo: null, photoUrl: '', pos: null, accuracy: null, cat: -1, dupOk: false, anon: false, busy: false, created: null };
+const CLOSED_REPORT: ReportState = { step: 0, photo: null, photoUrl: '', pos: null, accuracy: null, cat: -1, dupOk: false, anon: false, busy: false, created: null, ai: null, aiBusy: false, areaName: '' };
 
-export default function App({ store = defaultStore, now = new Date() }: { store?: ShehriStore; now?: Date }) {
+export default function App({ store = defaultStore, now = new Date(), onSignOut }: { store?: ShehriStore; now?: Date; onSignOut?: () => void }) {
   const snap = useStore(store);
   const [ur, setUr] = useState(false);
   const [view, setView] = useState<View>('home');
@@ -169,6 +175,24 @@ export default function App({ store = defaultStore, now = new Date() }: { store?
     if (!file) return;
     setRep((r) => ({ ...r, step: 2, photo: file, photoUrl: URL.createObjectURL(file), pos: null }));
     getPosition().then(({ pos, accuracy }) => setRep((r) => (r.step === 2 ? { ...r, pos, accuracy } : r)));
+    if (snap.user) {
+      setRep((r) => ({ ...r, aiBusy: true, ai: null }));
+      store.analyze(file).then((ai) =>
+        setRep((r) => {
+          if (r.photo !== file) return r;
+          return { ...r, aiBusy: false, ai, cat: ai && ai.confidence >= 0.5 && ai.category !== 'other' && r.cat < 0 ? ai.catIdx : r.cat };
+        }),
+      );
+    }
+  };
+
+  const chooseArea = (name: string) => {
+    const a = AREAS.find((x) => x.name === name);
+    if (!a) {
+      getPosition().then(({ pos, accuracy }) => setRep((r) => ({ ...r, pos, accuracy, areaName: '' })));
+      return;
+    }
+    setRep((r) => ({ ...r, pos: { lat: a.lat, lng: a.lng }, accuracy: null, areaName: a.name }));
   };
 
   const dup =
@@ -179,6 +203,7 @@ export default function App({ store = defaultStore, now = new Date() }: { store?
   const canSubmit = rep.cat >= 0 && !showDup && !rep.busy;
 
   const nearestArea = (p: LatLng) => {
+    if (rep.areaName) return rep.areaName;
     const best = [...snap.complaints].sort((a, b) => distanceM(a, p) - distanceM(b, p))[0];
     return best && distanceM(best, p) < 1500 ? best.area : fmtCoords(p);
   };
@@ -187,7 +212,7 @@ export default function App({ store = defaultStore, now = new Date() }: { store?
     if (!canSubmit || !rep.pos) return;
     setRep((r) => ({ ...r, busy: true }));
     try {
-      const created = await store.createComplaint({ catIdx: rep.cat, anon: rep.anon, photo: rep.photo, lat: rep.pos.lat, lng: rep.pos.lng, area: nearestArea(rep.pos) });
+      const created = await store.createComplaint({ catIdx: rep.cat, anon: rep.anon, photo: rep.photo, lat: rep.pos.lat, lng: rep.pos.lng, area: nearestArea(rep.pos), ai: rep.ai });
       setRep((r) => ({ ...r, step: 4, busy: false, created }));
     } catch {
       setRep((r) => ({ ...r, busy: false }));
@@ -279,9 +304,9 @@ export default function App({ store = defaultStore, now = new Date() }: { store?
                     </button>
                   </div>
                   <div className="rel date">{today}</div>
-                  <div className="rel welcome">{t('welcome')}</div>
+                  <div className="rel welcome">{snap.user ? (ur ? `خوش آمدید، ${snap.user.name.split(' ')[0]}` : `Welcome back, ${snap.user.name.split(' ')[0]}`) : t('welcome')}</div>
                   <div className="rel sub">{t('sub')}</div>
-                  <div className="rel offline">{t('offline')}</div>
+                  <div className="rel offline">{snap.user ? t('synced') : t('offline')}</div>
                   <button className="rel cta" onClick={startReport}>
                     <span className="plus">+</span>
                     {t('report')}
@@ -457,10 +482,10 @@ export default function App({ store = defaultStore, now = new Date() }: { store?
             {view === 'profile' && (
               <>
                 <div className="profile-h">
-                  <div className="avatar">AK</div>
+                  <div className="avatar">{snap.user ? snap.user.name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase() : 'AK'}</div>
                   <div>
-                    <b className="big">Ayesha Khan</b>
-                    <div className="muted small">0321-•••4410 · Gulshan-e-Iqbal</div>
+                    <b className="big">{snap.user ? snap.user.name : 'Ayesha Khan'}</b>
+                    <div className="muted small">{snap.user ? snap.user.email : '0321-•••4410 · Gulshan-e-Iqbal'}</div>
                   </div>
                 </div>
                 <div className="list">
@@ -483,6 +508,11 @@ export default function App({ store = defaultStore, now = new Date() }: { store?
                     </button>
                   ))}
                 </div>
+                {onSignOut && snap.user && (
+                  <button className="btn-light full signout" onClick={onSignOut}>
+                    {t('signOut')}
+                  </button>
+                )}
                 <div className="panel help">
                   <div className="help-h">{t('help')}</div>
                   {FAQS.map(([q, a], j) => (
@@ -567,6 +597,17 @@ export default function App({ store = defaultStore, now = new Date() }: { store?
                           {rep.accuracy != null && ` · ±${Math.round(rep.accuracy)} m`}
                         </div>
                         <div className={rep.accuracy != null ? 'ok-line' : 'warn-line'}>{rep.accuracy != null ? `✓ ${t('gpsOk')}` : t('gpsApprox')}</div>
+                        <a className="link gm-link" href={gmapsUrl(rep.pos)} target="_blank" rel="noopener noreferrer">
+                          {t('openGmaps')}
+                        </a>
+                        <select className="area-pick" aria-label={t('wrongPlace')} value={rep.areaName} onChange={(e) => chooseArea(e.target.value)}>
+                          <option value="">{t('myGps')}</option>
+                          {AREAS.map((a) => (
+                            <option key={a.name} value={a.name}>
+                              {a.name}
+                            </option>
+                          ))}
+                        </select>
                         <button className="btn-dark full" onClick={() => setRep((r) => ({ ...r, step: 3 }))}>
                           {t('confirmLoc')}
                         </button>
@@ -579,6 +620,22 @@ export default function App({ store = defaultStore, now = new Date() }: { store?
 
                 {rep.step === 3 && (
                   <>
+                    {rep.aiBusy && <div className="ai-box">{t('aiLooking')}</div>}
+                    {!rep.aiBusy && snap.user && (
+                      <div className="ai-box">
+                        {rep.ai && rep.ai.confidence >= 0.5 && rep.ai.category !== 'other' ? (
+                          <>
+                            <b>{t('aiSuggests')}: {CATS[rep.ai.catIdx]?.[ur ? 1 : 0]}</b> ({Math.round(rep.ai.confidence * 100)}%)
+                            <br />
+                            {t('aiRouted')}: {ur ? DEPT_UR[rep.ai.deptId] ?? rep.ai.dept : rep.ai.dept}
+                            <br />
+                            <span className="muted small">{t('aiChange')}</span>
+                          </>
+                        ) : (
+                          t('aiOff')
+                        )}
+                      </div>
+                    )}
                     <div className="cats">
                       {CATS.map((c, j) => (
                         <button key={j} className={`cat ${rep.cat === j ? 'on' : ''}`} aria-pressed={rep.cat === j} onClick={() => setRep((r) => ({ ...r, cat: j, dupOk: false }))}>
@@ -716,6 +773,23 @@ function Detail({ c, ur, t, store, onBack }: { c: Complaint; ur: boolean; t: Tr;
               <Photo src={c.afterPhoto} label={hasAfter ? t('after').toLowerCase() : t('awaitingAfter')} className="tall" dim={!hasAfter} />
             </div>
           </div>
+        </div>
+        {c.ai && c.ai.source !== 'seed' && (
+          <div className="ai-box">
+            <b>
+              {t('aiBadge')}: {CATS[c.ai.catIdx]?.[ur ? 1 : 0]}
+            </b>{' '}
+            ({Math.round(c.ai.confidence * 100)}%)
+          </div>
+        )}
+        <div className="panel">
+          <div className="between">
+            <b>{t('location')}</b>
+            <a className="link" href={gmapsUrl(c)} target="_blank" rel="noopener noreferrer">
+              {t('openGmaps')}
+            </a>
+          </div>
+          <iframe className="gm-embed" title={t('location')} loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={gmapsEmbed(c)} />
         </div>
         {c.ups.length > 0 && (
           <div className="panel">

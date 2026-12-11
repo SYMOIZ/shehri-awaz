@@ -3,7 +3,8 @@
  * the admin and manager mockups use, so they see citizen reports opened in the same browser.
  */
 import seed from './seed.json';
-import type { CitizenPrefs, Complaint, Snapshot } from './types';
+import * as remote from './api';
+import type { AiResult, CitizenPrefs, Complaint, SessionUser, Snapshot } from './types';
 
 const STORAGE_KEY = 'shehri-awaz-db-v1';
 const PREFS_KEY = 'shehri-awaz-citizen-prefs';
@@ -74,6 +75,10 @@ export class ShehriStore {
   private prefs: CitizenPrefs;
   private readAlerts: boolean;
   private listeners = new Set<Listener>();
+  /** Set while a citizen is signed in: complaints then live on the server instead of this device. */
+  private user: SessionUser | null = null;
+  private timer: number | undefined;
+  private sig = '';
 
   constructor() {
     const saved = readJson<{ complaints?: Complaint[]; readAlerts?: boolean }>(STORAGE_KEY);
@@ -82,7 +87,7 @@ export class ShehriStore {
     this.prefs = { ...DEFAULT_PREFS, ...readJson<CitizenPrefs>(PREFS_KEY) };
     if (typeof window !== 'undefined') {
       window.addEventListener('storage', (e) => {
-        if (e.key !== STORAGE_KEY || !e.newValue) return;
+        if (this.user || e.key !== STORAGE_KEY || !e.newValue) return;
         const next = readJson<{ complaints?: Complaint[] }>(STORAGE_KEY);
         if (next?.complaints?.length) {
           this.complaints = next.complaints;
@@ -100,6 +105,7 @@ export class ShehriStore {
       complaints: this.complaints,
       prefs: this.prefs,
       readAlerts: this.readAlerts,
+      user: this.user,
     });
   }
 
@@ -116,7 +122,62 @@ export class ShehriStore {
     this.listeners.forEach((fn) => fn(snap));
   }
 
+  /** Start a signed-in session: complaints come from the API and refresh every 15 seconds. */
+  async startSession(user: SessionUser) {
+    this.user = user;
+    this.complaints = [];
+    this.sig = '';
+    this.emit();
+    await this.refresh();
+    if (typeof window !== 'undefined') {
+      window.clearInterval(this.timer);
+      this.timer = window.setInterval(() => void this.refresh(), 15000);
+    }
+  }
+
+  endSession() {
+    if (typeof window !== 'undefined') window.clearInterval(this.timer);
+    this.user = null;
+    this.complaints = [];
+    this.emit();
+  }
+
+  /** Pull the latest complaints from the server so all dashboards show the same status. */
+  async refresh() {
+    if (!this.user) return;
+    try {
+      const list = (await remote.listComplaints()).map(fixPhotos);
+      const sig = JSON.stringify(list);
+      if (sig === this.sig) return;
+      this.sig = sig;
+      this.complaints = list;
+      this.emit();
+    } catch {
+      /* offline or server asleep: keep showing what we have */
+    }
+  }
+
+  private replace(c: Complaint) {
+    const next = fixPhotos(c);
+    this.complaints = this.complaints.some((x) => x.id === next.id) ? this.complaints.map((x) => (x.id === next.id ? next : x)) : [next, ...this.complaints];
+    this.sig = '';
+    this.emit();
+    return next;
+  }
+
+  /** Ask the AI what a photo shows. Returns null in local demo mode or if the call fails. */
+  async analyze(file: File): Promise<AiResult | null> {
+    if (!this.user) return null;
+    try {
+      const image = await this.uploadPhoto(file);
+      return image ? await remote.analyze(image, file.name) : null;
+    } catch {
+      return null;
+    }
+  }
+
   private persist() {
+    if (this.user) return;
     const prev = readJson<Record<string, unknown>>(STORAGE_KEY) ?? {};
     writeJson(STORAGE_KEY, { ...prev, complaints: this.complaints, readAlerts: this.readAlerts });
   }
@@ -132,7 +193,12 @@ export class ShehriStore {
     return downscale(file);
   }
 
-  async createComplaint(input: { catIdx: number; anon: boolean; photo: File | null; lat: number; lng: number; area: string; now?: Date }): Promise<Complaint> {
+  async createComplaint(input: { catIdx: number; anon: boolean; photo: File | null; lat: number; lng: number; area: string; ai?: AiResult | null; now?: Date }): Promise<Complaint> {
+    if (this.user) {
+      const photo = input.photo ? await this.uploadPhoto(input.photo) : '';
+      const created = await remote.createComplaint({ catIdx: input.catIdx, anon: input.anon, photo, lat: input.lat, lng: input.lng, area: input.area, ai: input.ai });
+      return this.replace(created);
+    }
     const now = input.now ?? new Date();
     const yymm = String(now.getFullYear()).slice(2) + String(now.getMonth() + 1).padStart(2, '0');
     const used = new Set(this.complaints.map((c) => c.id));
@@ -183,6 +249,7 @@ export class ShehriStore {
   }
 
   verify(id: string, fixed: boolean, now = new Date()) {
+    if (this.user) return remote.verify(id, fixed).then((c) => void this.replace(c));
     const c = this.complaints.find((x) => x.id === id);
     if (!c) return Promise.resolve();
     const when = fmtDate(now, false);
@@ -193,6 +260,7 @@ export class ShehriStore {
   }
 
   addSupport(id: string) {
+    if (this.user) return remote.support(id).then((c) => void this.replace(c));
     const c = this.complaints.find((x) => x.id === id);
     if (!c || c.supportedByMe) return Promise.resolve();
     return this.write(id, { supporters: (c.supporters || 1) + 1, supportedByMe: true });
@@ -209,6 +277,11 @@ export class ShehriStore {
     writeJson(PREFS_KEY, this.prefs);
     this.emit();
   }
+}
+
+/** Server photo paths are relative to the API; make them absolute for the Android build. */
+function fixPhotos(c: Complaint): Complaint {
+  return { ...c, beforePhoto: remote.withBase(c.beforePhoto), afterPhoto: remote.withBase(c.afterPhoto) };
 }
 
 /** Shrink a photo to a JPEG data URL so local mode does not overflow localStorage. */
