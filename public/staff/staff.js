@@ -140,7 +140,7 @@
     const depts = S.org;
     const waiting = list.filter((c) => bucket(c) === 'pending');
     const review = list.filter((c) => bucket(c) === 'verification' || bucket(c) === 'reopened');
-    const sys = S.user.role === 'admin' && S.cfg ? `<div class="panel"><h3>System status</h3><div class="chips" style="margin:0">${[['Database', S.cfg.storage === 'kv' ? 'Connected (Redis)' : 'Temporary memory', S.cfg.storage === 'kv'], ['Email (SMTP)', S.cfg.email ? 'Configured' : 'Not configured', S.cfg.email], ['AI (Gemini)', S.cfg.ai === 'gemini' ? 'Connected' : 'Keyword fallback', S.cfg.ai === 'gemini'], ['Google Maps', S.cfg.mapsKey ? 'Connected' : 'Built-in map', !!S.cfg.mapsKey]].map(([l, v, ok]) => `<span class="badge ${ok ? 'b-resolved' : 'b-pending'}">${l}: ${v}</span>`).join('')}</div></div>` : '';
+    const sys = S.user.role === 'admin' && S.cfg ? `<div class="panel"><h3>System status</h3><div class="chips" style="margin:0">${[['Database', S.cfg.storage === 'kv' ? 'Connected (Redis)' : 'Temporary memory', S.cfg.storage === 'kv'], ['Email (SMTP)', S.cfg.email ? 'Configured' : 'Not configured', S.cfg.email], ['AI (Gemini)', S.cfg.ai === 'gemini' ? 'Connected' : 'Keyword fallback', S.cfg.ai === 'gemini'], ['Google Maps', S.cfg.mapsKey ? 'Connected' : 'OpenStreetMap (live)', !!S.cfg.mapsKey]].map(([l, v, ok]) => `<span class="badge ${ok ? 'b-resolved' : 'b-pending'}">${l}: ${v}</span>`).join('')}</div></div>` : '';
     return `${statCards(list)}${sys}
       <div class="panel"><div class="between"><h3>Needs your attention</h3><span class="muted small">${waiting.length} to assign · ${review.length} to review</span></div>
         <div class="list">${[...waiting, ...review].slice(0, 6).map(item).join('') || '<div class="empty">Nothing waiting. Great work.</div>'}</div></div>
@@ -161,7 +161,7 @@
     const chips = ['all', ...Object.keys(BUCKETS)].map((k) => `<button class="pill-f ${S.filter === k ? 'on' : ''}" data-act="filter" data-f="${k}">${k === 'all' ? 'All' : BUCKETS[k]}</button>`).join('');
     return `<div class="tools">${chips}</div><div class="legend">${legend}</div>
       <div class="map" id="bigmap">${S.cfg?.mapsKey ? '' : pinMap(list, selected)}</div>
-      ${S.cfg?.mapsKey ? '' : '<div class="muted small" style="margin-top:6px">Showing the built-in map. Set GOOGLE_MAPS_API_KEY to switch to the live Google Map.</div>'}
+      ${S.cfg?.mapsKey ? '' : '<div class="muted small" style="margin-top:6px">Live OpenStreetMap view. Set GOOGLE_MAPS_API_KEY to switch to Google Maps.</div>'}
       ${selected ? `<div class="panel" style="margin-top:12px"><div class="between wrap"><div><b>${esc(selected.title)}</b> <span class="mono small muted">${esc(selected.id)}</span><div class="muted small">${esc(selected.area)} · ${esc(selected.assignee)}</div></div><div class="row"><a class="btn light sm" target="_blank" rel="noopener" href="${gmapsLink(selected)}">Open in Google Maps</a><button class="btn sm" data-act="open" data-id="${esc(selected.id)}">Details</button></div></div></div>` : ''}`;
   }
 
@@ -259,7 +259,49 @@
 
   /* ---------- Google Maps ---------- */
   const markers = [];
+  let leafletP = null;
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve(window.L);
+    if (leafletP) return leafletP;
+    const base = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4';
+    leafletP = new Promise((resolve, reject) => {
+      const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `${base}/leaflet.min.css`; document.head.appendChild(l);
+      const sc = document.createElement('script'); sc.src = `${base}/leaflet.min.js`;
+      const t = setTimeout(() => reject(new Error('timeout')), 10000);
+      sc.onload = () => { clearTimeout(t); window.L ? resolve(window.L) : reject(new Error('missing')); };
+      sc.onerror = () => { clearTimeout(t); reject(new Error('load')); };
+      document.head.appendChild(sc);
+    }).catch((e) => { leafletP = null; throw e; });
+    return leafletP;
+  }
+  /* Real OpenStreetMap map (no key needed) used when Google Maps is not configured. */
+  function initOsm() {
+    const big = document.getElementById('bigmap');
+    const mini = document.getElementById('minimap');
+    if (!(big && S.tab === 'map') && !(mini && S.sel)) return;
+    loadLeaflet().then((L) => {
+      const tiles = () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' });
+      const big2 = document.getElementById('bigmap');
+      if (big2 && S.tab === 'map' && !big2._lf) {
+        const list = filtered().length || S.filter !== 'all' ? filtered() : S.complaints;
+        big2.innerHTML = '';
+        big2._lf = true;
+        const map = L.map(big2, { center: [24.8607, 67.0011], zoom: 11 });
+        tiles().addTo(map);
+        const pts = [];
+        list.forEach((c) => {
+          const on = S.pinSel === c.id;
+          L.circleMarker([c.lat, c.lng], { radius: on ? 13 : 10, color: '#fff', weight: on ? 4 : 2.5, fillColor: COLORS[bucket(c)], fillOpacity: 1 })
+            .bindTooltip(`${c.title} (${c.id})`).on('click', () => { S.pinSel = c.id; render(); }).addTo(map);
+          pts.push([c.lat, c.lng]);
+        });
+        if (pts.length > 1) map.fitBounds(pts, { padding: [30, 30] });
+        else if (pts.length) map.setView(pts[0], 15);
+      }
+    }).catch(() => {});
+  }
   function initMaps() {
+    if (S.user && S.cfg && !S.cfg.mapsKey) initOsm();
     if (!S.user || !S.mapsReady || !window.google?.maps) return;
     const big = document.getElementById('bigmap');
     if (big && S.tab === 'map') {

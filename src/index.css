@@ -117,7 +117,7 @@ h1, h2 { margin: 0; }
 .map { position: relative; border-radius: 22px; overflow: hidden; flex: none; }
 .small-map { margin: 8px 16px 20px; height: 190px; }
 .big-map { margin: 0 16px; height: 300px; }
-.loc-map { height: 160px; border-radius: 18px; margin: 4px 0 10px; }
+.loc-map { height: 230px; border-radius: 18px; margin: 4px 0 10px; }
 .pin { position: absolute; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); padding: 0; }
 .me { position: absolute; left: 44%; top: 46%; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: var(--night); border: 3px solid #fff; animation: ring 1.8s infinite; }
 .big-me { width: 20px; height: 20px; margin: -10px; background: var(--teal-d); }
@@ -243,3 +243,9 @@ h1, h2 { margin: 0; }
 .gm-link { display: inline-block; margin: 6px 0; }
 .area-pick { width: 100%; margin: 8px 0; padding: 10px; border: 1.5px solid #d6dedc; border-radius: 11px; font: inherit; min-height: 44px; background: #fff; }
 .signout { margin: 4px 16px 12px; width: calc(100% - 32px); }
+
+.live-map { position: absolute; inset: 0; z-index: 0; }
+.map-badge, .loc-photo { z-index: 1000; }
+.loc-photo { width: 52px; height: 52px; }
+.lm-pin { width: 26px; height: 26px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #e11d48; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.leaflet-container { font-family: inherit; }

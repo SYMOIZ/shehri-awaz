@@ -47,3 +47,5 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left
   .drawer{width:100%}.photos{grid-template-columns:1fr}.kv{grid-template-columns:100px 1fr}
   .tools input{max-width:none;flex:1}
 }
+
+.leaflet-container{font-family:inherit;border-radius:inherit}

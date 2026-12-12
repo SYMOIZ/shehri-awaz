@@ -4,6 +4,7 @@ import { bucketOf, needsVerdict, type AiResult, type Bucket, type Complaint, typ
 import { AREAS, FALLBACK_POS, MAP_BG, distanceM, fmtCoords, getPosition, gmapsEmbed, gmapsUrl, project, type LatLng } from './geo';
 import { FAQS, makeT, type Key, type Tr } from './i18n';
 import { LogoMark, TAB_ICONS } from './brand';
+import { LiveMap, type Mark } from './LiveMap';
 
 type View = 'home' | 'complaints' | 'detail' | 'nearby' | 'alerts' | 'profile';
 type Filter = 'all' | 'pending' | 'progress' | 'resolved';
@@ -87,6 +88,14 @@ function MapPins({ items, center, sel, onPick, small }: { items: Complaint[]; ce
     </>
   );
 }
+
+const markOf = (c: Complaint): Mark => ({
+  id: c.id,
+  lat: c.lat,
+  lng: c.lng,
+  color: bucketOf(c) === 'resolved' ? '#16a34a' : CATS[c.catIdx]?.[2] ?? '#64748b',
+  label: `${CATS[c.catIdx]?.[0] ?? ''} · ${c.area}`,
+});
 
 interface ReportState {
   step: 0 | 1 | 2 | 3 | 4;
@@ -364,7 +373,7 @@ export default function App({ store = defaultStore, now = new Date(), onSignOut 
                   </button>
                 </div>
                 <div className="map small-map" style={{ background: MAP_BG }}>
-                  <MapPins items={others} center={here} small />
+                  <LiveMap compact center={here} zoom={13} marks={others.map(markOf)} me={here} fallback={<MapPins items={others} center={here} small />} />
                   <div className="map-badge">{ur ? `2 کلومیٹر میں ${nearbyCount} مسائل` : `${nearbyCount} issues within 2 km`}</div>
                 </div>
               </>
@@ -420,7 +429,7 @@ export default function App({ store = defaultStore, now = new Date(), onSignOut 
                   </span>
                 </div>
                 <div className="map big-map" style={{ background: MAP_BG }}>
-                  <MapPins items={others} center={here} sel={pin?.id} onPick={setPinId} />
+                  <LiveMap center={here} zoom={13} marks={others.map(markOf)} selId={pin?.id} onPick={setPinId} me={here} fallback={<MapPins items={others} center={here} sel={pin?.id} onPick={setPinId} />} />
                 </div>
                 {pin && (
                   <div className="panel pin-card">
@@ -586,9 +595,15 @@ export default function App({ store = defaultStore, now = new Date(), onSignOut 
                 {rep.step === 2 && (
                   <>
                     <div className="map loc-map" style={{ background: MAP_BG }}>
+                      <LiveMap
+                        center={rep.pos ?? FALLBACK_POS}
+                        zoom={16}
+                        pick={{ pos: rep.pos, onChange: (p) => setRep((r) => ({ ...r, pos: p, accuracy: null, areaName: '' })) }}
+                        fallback={<div className="me big-me" />}
+                      />
                       {rep.photoUrl && <img className="loc-photo" src={rep.photoUrl} alt="" />}
-                      <div className="me big-me" />
                     </div>
+                    <div className="hint">{t('dragPin')}</div>
                     {rep.pos ? (
                       <>
                         <b>{nearestArea(rep.pos)}</b>

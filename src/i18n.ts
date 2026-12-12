@@ -48,6 +48,7 @@ const STRINGS = {
   aiRouted: ['It will be sent to', 'یہ بھیجی جائے گی'],
   aiChange: ['Not right? Choose another category below.', 'درست نہیں؟ نیچے سے دوسری قسم چنیں۔'],
   aiOff: ['AI could not identify the photo. Please choose a category.', 'اے آئی تصویر نہیں پہچان سکا۔ براہ کرم قسم چنیں۔'],
+  dragPin: ['Tap the map or drag the pin to set the exact spot.', 'درست جگہ کے لیے نقشے پر ٹیپ کریں یا پن کو کھینچیں۔'],
   openGmaps: ['Open in Google Maps', 'گوگل میپس میں کھولیں'],
   location: ['Location', 'مقام'],
   wrongPlace: ['Wrong place? Choose an area', 'غلط جگہ؟ علاقہ چنیں'],
