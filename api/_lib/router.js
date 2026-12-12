@@ -1,6 +1,6 @@
 import * as db from './db.js';
 import { storageKind } from './db.js';
-import { signToken, verifyToken, verifyPassword, usingDefaultSecret } from './auth.js';
+import { signToken, verifyToken, verifyPassword, usingDefaultSecret, sessionKey } from './auth.js';
 import { HttpError, readBody, send } from './http.js';
 import { ensureSeed, resetDemo } from './seed.js';
 import { analyze, aiMode } from './ai.js';
@@ -41,7 +41,7 @@ export async function route(req, res) {
   }
 
   if (a === 'health' && method === 'GET') {
-    return send(res, 200, { ok: true, storage: storageKind(), email: !!smtpConfig(), ai: aiMode(), maps: !!process.env.GOOGLE_MAPS_API_KEY, defaultSecret: usingDefaultSecret(), time: new Date().toISOString() });
+    return send(res, 200, { ok: true, storage: storageKind(), email: !!smtpConfig(), ai: aiMode(), maps: !!process.env.GOOGLE_MAPS_API_KEY, defaultSecret: usingDefaultSecret(), sessions: sessionKey(), time: new Date().toISOString() });
   }
   if (a === 'config' && method === 'GET') {
     return send(res, 200, { mapsKey: process.env.GOOGLE_MAPS_API_KEY || '', ai: aiMode(), email: !!smtpConfig(), storage: storageKind(), departments: DEPARTMENTS, categories: CATS.map(({ key, en, ur, dept }) => ({ key, en, ur, dept })) });

@@ -5,15 +5,25 @@ const INSTANCE_SECRET = randomBytes(32).toString('hex');
 
 /**
  * Signing secret. Set AUTH_SECRET in production. If it is missing we derive one from the KV token
- * (also secret), and on Vercel without either we use a random per-instance secret so the public
- * repository can never be used to forge a login. The fixed dev secret is for local runs only.
+ * (also secret). On Vercel without either we derive it from the deployment ID, which is not in the
+ * repository and is the same for every instance of one deployment, so a login is not rejected when
+ * the next request lands on another instance. The fixed dev secret is for local runs only.
  */
 function secret() {
   if (process.env.AUTH_SECRET) return process.env.AUTH_SECRET;
   const kv = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
   if (kv) return createHmac('sha256', 'shehri-awaz').update(kv).digest('hex');
-  return process.env.VERCEL ? INSTANCE_SECRET : DEV_SECRET;
+  if (!process.env.VERCEL) return DEV_SECRET;
+  const deployment = process.env.VERCEL_DEPLOYMENT_ID;
+  return deployment ? createHmac('sha256', 'shehri-awaz-deployment').update(deployment).digest('hex') : INSTANCE_SECRET;
 }
+/** Where the signing key comes from (no secret value), shown by /api/health. */
+export const sessionKey = () => {
+  if (process.env.AUTH_SECRET) return 'auth-secret';
+  if (process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN) return 'kv';
+  if (!process.env.VERCEL) return 'local';
+  return process.env.VERCEL_DEPLOYMENT_ID ? 'deployment' : 'per-instance';
+};
 export const usingDefaultSecret = () => !process.env.AUTH_SECRET;
 
 export function hashPassword(password, salt = randomBytes(12).toString('hex')) {

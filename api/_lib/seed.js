@@ -30,6 +30,12 @@ const EXTRA = [
     ups: [['Yesterday', ['Assigned to a town inspector.', 'ٹاؤن انسپکٹر کو تفویض۔']], ['Yesterday', ['Verified and routed.', 'تصدیق ہو کر بھیجی گئی۔']]],
   },
   {
+    id: 'KHI-2611-04826', catIdx: 0, title: 'Garbage dumped beside school gate', titleUr: 'اسکول گیٹ کے پاس کچرا', area: 'Gulshan-e-Iqbal, Block 5', areaUr: 'گلشن اقبال، بلاک 5',
+    status: 'Assigned', sev: 'High', age: '2h', eta: 'Due in 1 day', etaUr: '1 دن میں', dept: 'Solid Waste Management', deptUr: 'سالڈ ویسٹ مینجمنٹ', assignee: 'Kamran Ali',
+    supporters: 4, anon: false, desc: 'A pile of rubbish is blocking the school entrance.', lat: 24.9204, lng: 67.0932, beforePhoto: 'seed/garbage-before.svg', afterPhoto: '', k: 3, mine: false,
+    ups: [['Today', ['Assigned to a field supervisor.', 'فیلڈ سپروائزر کو تفویض۔']], ['Today', ['Verified and routed.', 'تصدیق ہو کر بھیجی گئی۔']]],
+  },
+  {
     id: 'KHI-2611-04811', catIdx: 5, title: 'Broken footpath slabs', titleUr: 'ٹوٹی ہوئی فٹ پاتھ', area: 'Saddar, near Zainab Market', areaUr: 'صدر، زینب مارکیٹ کے قریب',
     status: 'Pending', sev: 'Medium', age: '3h', eta: 'Due in 3 days', etaUr: '3 دن میں', dept: 'Town Municipal Office', deptUr: 'ٹاؤن میونسپل آفس', assignee: 'Unassigned',
     supporters: 1, anon: true, desc: 'Several slabs are loose and trip pedestrians.', lat: 24.8571, lng: 67.0273, beforePhoto: 'seed/other-before.svg', afterPhoto: '', k: 2, mine: false,

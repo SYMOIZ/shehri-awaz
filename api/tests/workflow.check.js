@@ -270,7 +270,7 @@ test('org, stats and reset are scoped by role', async () => {
   assert.equal((await call('POST', '/api/demo/reset', {}, mgr)).status, 403);
   assert.equal((await call('POST', '/api/demo/reset', {}, admin)).status, 200);
   const after = (await call('GET', '/api/complaints', null, admin)).body.complaints;
-  assert.equal(after.length, 16);
+  assert.equal(after.length, 17);
 });
 
 test('the seeded citizen complaint awaiting verification can be confirmed', async () => {
